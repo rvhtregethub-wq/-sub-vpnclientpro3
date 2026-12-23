@@ -30,11 +30,12 @@
       overflow-x: hidden;
     }
 
-    /* لایه پس‌زمینه سازگار با موبایل و دسکتاپ */
+    /* تصویر پس‌زمینه اختصاصی VPNCLIENTPRO3 */
     .bg-layer {
       position: fixed;
       inset: 0;
       z-index: -2;
+      background-image: url('VPNCLIENTPRO3-background.jpg');
       background-size: cover;
       background-position: center top;
       background-repeat: no-repeat;
@@ -54,7 +55,6 @@
       z-index: 1;
     }
 
-    /* هدر و آیدی کانال */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -90,7 +90,6 @@
       direction: ltr;
     }
 
-    /* دایره چرخان وضعیت فعال */
     .status-section {
       display: flex;
       flex-direction: column;
@@ -147,7 +146,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* دکمه‌های اصلی دانلود و کپی */
     .actions-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -186,7 +184,6 @@
       background: linear-gradient(135deg, #ec4899, #8b5cf6);
     }
 
-    /* باکس کشورها */
     .countries-box {
       background: var(--glass-bg);
       backdrop-filter: blur(12px);
@@ -229,7 +226,6 @@
       border-color: var(--accent);
     }
 
-    /* لیست سرورها با نور چرخان رقص نور */
     .servers-list {
       display: grid;
       grid-template-columns: 1fr;
@@ -345,7 +341,6 @@
       color: var(--text-sub);
     }
 
-    /* نوتیفیکیشن کپی */
     .toast {
       position: fixed;
       bottom: 24px;
@@ -374,7 +369,6 @@
   <div class="bg-overlay"></div>
 
   <div class="container">
-    <!-- آیدی کانال بالای صفحه -->
     <div class="top-bar">
       <a class="channel-link" href="https://t.me/vpnclientpro3" target="_blank" rel="noopener">
         <span>کانال تلگرام ما</span>
@@ -383,7 +377,6 @@
       <span style="font-size:0.82rem; color:#cbd5e1;">V2Ray Sub Dashboard</span>
     </div>
 
-    <!-- دایره چرخان وضعیت فعال -->
     <div class="status-section">
       <div class="spinner-wrap">
         <div class="spinner-ring"></div>
@@ -394,14 +387,12 @@
       </div>
     </div>
 
-    <!-- دکمه‌های دانلود و کپی کلی -->
     <div class="actions-grid">
       <button class="btn btn-download-all" onclick="downloadAllConfigs()">📥 دانلود تمام کانفیگ‌ها</button>
       <button class="btn btn-download-sub" onclick="downloadSubLink()">🔗 دانلود ساب لینک</button>
       <button class="btn btn-copy-sub" onclick="copySubLink()">📋 کپی ساب لینک</button>
     </div>
 
-    <!-- نمایش تمام کشورها -->
     <div class="countries-box">
       <div class="countries-title">کشورهای موجود در ساب لینک:</div>
       <div class="countries-list" id="countriesList">
@@ -409,7 +400,6 @@
       </div>
     </div>
 
-    <!-- لیست سرورها -->
     <div class="servers-list" id="serversList">
       <div class="message-box">در حال خواندن کانفیگ‌ها از فایل <code>configs.txt</code> ...</div>
     </div>
@@ -419,25 +409,6 @@
 
   <script>
     const CONFIG_FILE = 'configs.txt';
-    const BG_CANDIDATES = ['bg.jpg', '1000063376.jpg', 'bg.JPG', 'bg.png', 'bg.jpeg'];
-
-    // تشخیص خودکار عکس پس‌زمینه در گیت‌هاب
-    (function loadBackground() {
-      const bgLayer = document.getElementById('bgLayer');
-      let idx = 0;
-
-      function tryNext() {
-        if (idx >= BG_CANDIDATES.length) return;
-        const src = BG_CANDIDATES[idx++];
-        const img = new Image();
-        img.onload = () => {
-          bgLayer.style.backgroundImage = `url('${src}')`;
-        };
-        img.onerror = tryNext;
-        img.src = src + '?v=' + Date.now();
-      }
-      tryNext();
-    })();
 
     let allConfigs = [];
     let selectedCountry = 'همه کشورها';
@@ -462,6 +433,7 @@
           if (obj.ps) return obj.ps;
         }
       } catch (e) {}
+
       const hashIdx = line.indexOf('#');
       if (hashIdx !== -1) {
         try {
@@ -470,11 +442,13 @@
           return line.slice(hashIdx + 1).trim();
         }
       }
+
       return '@vpnclientpro3 Server';
     }
 
     function detectCountry(remark) {
       const flagMatch = remark.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
+
       const map = [
         { keys: ['germany', 'deutschland', 'آلمان', 'de'], name: 'آلمان 🇩🇪' },
         { keys: ['netherlands', 'holland', 'هلند', 'nl'], name: 'هلند 🇳🇱' },
@@ -497,9 +471,11 @@
       ];
 
       const lower = remark.toLowerCase();
+
       for (const item of map) {
         if (item.keys.some(k => lower.includes(k))) return item.name;
       }
+
       if (flagMatch) return flagMatch[0] + ' سرور خارجی';
       return 'سایر کشورها 🌐';
     }
@@ -508,7 +484,9 @@
       try {
         const res = await fetch(CONFIG_FILE + '?t=' + Date.now());
         if (!res.ok) throw new Error('فایل configs.txt پیدا نشد');
+
         const text = await res.text();
+
         const lines = text
           .split(/\r?\n/)
           .map(l => l.trim())
@@ -516,6 +494,7 @@
 
         allConfigs = lines.map((raw, index) => {
           const name = extractRemark(raw);
+
           return {
             id: index,
             raw,
@@ -526,8 +505,10 @@
         });
 
         document.getElementById('totalCount').textContent = `${allConfigs.length} سرور`;
+
         renderCountries();
         renderServers();
+
       } catch (err) {
         document.getElementById('totalCount').textContent = 'خطا در فایل';
         document.getElementById('serversList').innerHTML =
@@ -538,23 +519,27 @@
     function renderCountries() {
       const container = document.getElementById('countriesList');
       const unique = ['همه کشورها', ...new Set(allConfigs.map(c => c.country))];
+
       container.innerHTML = '';
 
       unique.forEach(country => {
         const btn = document.createElement('button');
         btn.className = 'country-chip' + (country === selectedCountry ? ' active' : '');
         btn.textContent = country;
+
         btn.onclick = () => {
           selectedCountry = country;
           renderCountries();
           renderServers();
         };
+
         container.appendChild(btn);
       });
     }
 
     function renderServers() {
       const list = document.getElementById('serversList');
+
       const filtered = selectedCountry === 'همه کشورها'
         ? allConfigs
         : allConfigs.filter(c => c.country === selectedCountry);
@@ -565,12 +550,14 @@
       }
 
       list.innerHTML = '';
+
       filtered.forEach(item => {
         const outer = document.createElement('div');
         outer.className = 'server-card-outer';
 
         const card = document.createElement('div');
         card.className = 'server-card';
+
         card.innerHTML = `
           <div class="server-info">
             <div class="server-name">${escapeHtml(item.name)}</div>
@@ -589,50 +576,71 @@
 
     function escapeHtml(str) {
       return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
       }[m]));
     }
 
     function copyText(id) {
       const item = allConfigs.find(c => c.id === id);
       if (!item) return;
+
       navigator.clipboard.writeText(item.raw).then(() => {
         showToast('کانفیگ کپی شد!');
+      }).catch(() => {
+        showToast('کپی انجام نشد؛ صفحه را با HTTPS باز کنید.');
       });
     }
 
     function getSubUrl() {
       const url = window.location.href;
+
       if (url.includes('github.io')) {
         const parts = new URL(url);
         const user = parts.hostname.split('.')[0];
         const repo = parts.pathname.split('/').filter(Boolean)[0] || '';
+
         if (user && repo) {
           return `https://raw.githubusercontent.com/${user}/${repo}/main/${CONFIG_FILE}`;
         }
       }
+
       return new URL(CONFIG_FILE, url).href;
     }
 
     function copySubLink() {
       navigator.clipboard.writeText(getSubUrl()).then(() => {
         showToast('لینک ساب کپی شد!');
+      }).catch(() => {
+        showToast('کپی انجام نشد؛ صفحه را با HTTPS باز کنید.');
       });
     }
 
     function downloadFile(filename, content) {
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
+
       a.href = URL.createObjectURL(blob);
       a.download = filename;
+
       document.body.appendChild(a);
       a.click();
       a.remove();
+
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
     function downloadAllConfigs() {
       if (!allConfigs.length) return showToast('کانفیگی برای دانلود نیست!');
-      downloadFile('vpnclientpro3-all-configs.txt', allConfigs.map(c => c.raw).join('\n'));
+
+      downloadFile(
+        'vpnclientpro3-all-configs.txt',
+        allConfigs.map(c => c.raw).join('\n')
+      );
+
       showToast('فایل کانفیگ‌ها دانلود شد!');
     }
 
